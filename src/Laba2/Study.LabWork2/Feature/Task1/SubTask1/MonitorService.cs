@@ -8,7 +8,23 @@ namespace Study.LabWork2.Feature.Task1.SubTask1;
 /// </summary>
 public sealed class MonitorService : IPrimeCounter
 {
-    public PrimeCountResultDto CountPrimes(int start, int end, int threadCount) => throw new NotImplementedException();
+    public PrimeCountResultDto CountPrimes(int start, int end, int threadCount)
+    {
+        var locker = new object();
 
-    public string GetVersionName() => throw new NotImplementedException();
+        return PrimeCounterRunner.CountPrimes(
+            start,
+            end,
+            threadCount,
+            GetVersionName(),
+            action =>
+            {
+                lock (locker)
+                {
+                    action();
+                }
+            });
+    }
+
+    public string GetVersionName() => "Monitor (lock)";
 }

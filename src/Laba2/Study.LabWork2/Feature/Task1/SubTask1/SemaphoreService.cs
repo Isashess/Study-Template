@@ -8,7 +8,28 @@ namespace Study.LabWork2.Feature.Task1.SubTask1;
 /// </summary>
 public sealed class SemaphoreService : IPrimeCounter
 {
-    public PrimeCountResultDto CountPrimes(int start, int end, int threadCount) => throw new NotImplementedException();
+    public PrimeCountResultDto CountPrimes(int start, int end, int threadCount)
+    {
+        using var semaphore = new Semaphore(1, 1);
 
-    public string GetVersionName() => throw new NotImplementedException();
+        return PrimeCounterRunner.CountPrimes(
+            start,
+            end,
+            threadCount,
+            GetVersionName(),
+            action =>
+            {
+                semaphore.WaitOne();
+                try
+                {
+                    action();
+                }
+                finally
+                {
+                    semaphore.Release();
+                }
+            });
+    }
+
+    public string GetVersionName() => "Semaphore";
 }
