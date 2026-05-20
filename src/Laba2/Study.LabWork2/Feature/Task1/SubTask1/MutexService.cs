@@ -8,7 +8,28 @@ namespace Study.LabWork2.Feature.Task1.SubTask1;
 /// </summary>
 public sealed class MutexService : IPrimeCounter
 {
-    public PrimeCountResultDto CountPrimes(int start, int end, int threadCount) => throw new NotImplementedException();
+    public PrimeCountResultDto CountPrimes(int start, int end, int threadCount)
+    {
+        using var mutex = new Mutex();
 
-    public string GetVersionName() => throw new NotImplementedException();
+        return PrimeCounterRunner.CountPrimes(
+            start,
+            end,
+            threadCount,
+            GetVersionName(),
+            action =>
+            {
+                mutex.WaitOne();
+                try
+                {
+                    action();
+                }
+                finally
+                {
+                    mutex.ReleaseMutex();
+                }
+            });
+    }
+
+    public string GetVersionName() => "Mutex";
 }
